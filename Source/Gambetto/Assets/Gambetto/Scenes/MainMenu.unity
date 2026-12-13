@@ -2585,6 +2585,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   playerController: {fileID: 0}
   sceneTransition: {fileID: 1691216244}
+  startingLevels:
+  - tutortial
+  - pawnEnemyIntro
+  - BishopEscape
+  - KeyReveal
   allLevelsUnlocked: 0
   disableQuotes: 1
   highLightedSquaresActive: 0
@@ -6757,7 +6762,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1691216243}
   - component: {fileID: 1691216244}
-  - component: {fileID: 1691216245}
   m_Layer: 0
   m_Name: SceneTransition
   m_TagString: Untagged
@@ -6794,27 +6798,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   crossFadeAnimator: {fileID: 8035207}
---- !u!95 &1691216245
-Animator:
-  serializedVersion: 5
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1691216242}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 562f4660b2bfc89499b75ec4c1ba5bb0, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1691606291
 GameObject:
   m_ObjectHideFlags: 0
