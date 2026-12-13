@@ -9,7 +9,6 @@ namespace Gambetto.Scripts.GameCore
 {
     public class PlayerController : MonoBehaviour
     {
-        private Light _playerLight;
         private List<Cell> _possibleMovements;
         private Cell _possibleChoice;
         private List<Vector3> _possiblePath;
@@ -60,6 +59,9 @@ namespace Gambetto.Scripts.GameCore
                 StopCoroutine(_cycleMovesCoroutine);
 
             _currentCell = currentCell;
+            // read once per move cycle (not once per shown option), so a change in the settings
+            // still applies from the next cycle
+            HighLightedSquaresActive = PlayerPrefs.GetInt("HighLightedSquaresActive", 0) > 0;
             ChosenMove = _currentCell;
             MovePath = new List<Vector3> { _currentCell.GetGlobalCoordinates() };
             _possibleMovementsPath.Clear();
@@ -121,7 +123,7 @@ namespace Gambetto.Scripts.GameCore
                     _possibleChoice.GetGlobalCoordinates() + new Vector3(0, 0.0001f, 0);
 
                 //code to highlight the path of the piece
-                if (PlayerPrefs.GetInt("HighLightedSquaresActive", 0)>0)
+                if (HighLightedSquaresActive)
                 {
                     HighlightSquares(
                         PieceMovement.HighlightedCellsForPath(
@@ -137,6 +139,9 @@ namespace Gambetto.Scripts.GameCore
                 j++;
             }
 
+            // every option has been shown and hidden: a click from now until the next tick
+            // must not pick a move the player can no longer see
+            choosing = false;
             _selectedSquare.SetActive(false);
             DeactivateAllSquares();
         }

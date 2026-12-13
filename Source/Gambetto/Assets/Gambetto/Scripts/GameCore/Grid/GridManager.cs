@@ -129,11 +129,17 @@ namespace Gambetto.Scripts.GameCore.Grid
         private void Awake()
         {
             _roomPrefab = Resources.Load<GameObject>("Prefabs/Room");
-            _endLevelMenu = GameObject
-                .FindWithTag("UI")
-                .transform
-                .Find("EndOfLevelMenu")
-                .gameObject;
+            // GridManager lives in the CoreComponents prefab, which can't reference the level's UI
+            // directly, so the end-of-level menu is found by convention: a child named
+            // "EndOfLevelMenu" of the object tagged "UI"
+            var ui = GameObject.FindWithTag("UI");
+            var endLevelMenu = ui != null ? ui.transform.Find("EndOfLevelMenu") : null;
+            if (endLevelMenu != null)
+                _endLevelMenu = endLevelMenu.gameObject;
+            else
+                Debug.LogError(
+                    "GridManager: this level needs an object tagged 'UI' with an 'EndOfLevelMenu' child"
+                );
         }
 
         /// <summary>

@@ -85,7 +85,11 @@ namespace Gambetto.Scripts.GameCore.Grid
                 return northEast;
             if (dir == Directions.SouthEast)
                 return southEast;
-            return southWest;
+            if (dir == Directions.SouthWest)
+                return southWest;
+            // not one of the 8 unit directions: there is no single next cell
+            Debug.LogError($"Cell.GetNext: invalid direction {dir}");
+            return null;
         }
 
         //roomId depends by the level, not by the roomLayout

@@ -88,35 +88,49 @@ namespace Gambetto.Scripts.GameCore
                 ];
                 var nextCell = cell;
                 var tempListMoves = new List<Vector3>();
+                var offMap = false;
 
                 //code used to calculate next cell even in case the movement is not a single step
                 if (move.x != 0)
                 {
                     for (
                         var j = 1 * Sign(move.x);
-                        (j * Sign(j)) <= move.x * Sign(move.x);
+                        !offMap && (j * Sign(j)) <= move.x * Sign(move.x);
                         j += (1 * Sign(move.x))
                     )
                     {
                         nextCell = nextCell.GetNext(new Vector2Int(1 * Sign(move.x), 0));
+                        offMap = nextCell == null;
                     }
                 }
 
-                if (piece.PieceType == PieceType.Knight)
+                if (!offMap && piece.PieceType == PieceType.Knight)
                 {
                     tempListMoves.Add(nextCell.GetGlobalCoordinates());
                 }
 
-                if (move.y != 0)
+                if (!offMap && move.y != 0)
                 {
                     for (
                         var k = 1 * Sign(move.y);
-                        (k * Sign(k)) <= move.y * Sign(move.y);
+                        !offMap && (k * Sign(k)) <= move.y * Sign(move.y);
                         k += (1 * Sign(k))
                     )
                     {
                         nextCell = nextCell.GetNext(new Vector2Int(0, 1 * Sign(move.y)));
+                        offMap = nextCell == null;
                     }
+                }
+
+                if (offMap)
+                {
+                    // the pattern leads outside the grid: stay put this tick instead of crashing
+                    Debug.LogWarning(
+                        $"{piece.name}: movement pattern step {move} leads off the map, the piece stays where it is"
+                    );
+                    _chosenMoves[piece] = cell;
+                    _movePaths[piece] = new List<Vector3> { cell.GetGlobalCoordinates() };
+                    return;
                 }
 
                 tempListMoves.Add(nextCell.GetGlobalCoordinates());

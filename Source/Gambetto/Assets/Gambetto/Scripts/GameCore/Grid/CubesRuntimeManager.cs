@@ -40,6 +40,9 @@ namespace Gambetto.Scripts.GameCore.Grid
             StartCoroutine(CinematicZoomCoroutine(target, 1f));
         }
 
+        // reused for every short wait in the animations below, instead of allocating one per frame
+        private static readonly WaitForSeconds ShortWait = new WaitForSeconds(0.01f);
+
         // resting height of a floor cube, and how far a cube drops when it's lowered (door/crater)
         private const float FloorY = -0.05f;
         private const float CubeMoveDistance = 7f;
@@ -131,11 +134,9 @@ namespace Gambetto.Scripts.GameCore.Grid
             foreach (var ripCell in crater)
             {
                 //adding emessive to the color
-                ripCell.GetComponentInChildren<MeshRenderer>().material.EnableKeyword("_EMISSION");
-                ripCell
-                    .GetComponentInChildren<MeshRenderer>()
-                    .material
-                    .SetColor("_EmissionColor", Color.red * 5f);
+                var mat = PulseMaterial(ripCell);
+                mat.EnableKeyword("_EMISSION");
+                mat.SetColor("_EmissionColor", Color.red * 5f);
             }
             //launch coroutine to cooldown the color
             StartCoroutine(CooldownNeighborhood(crater));
@@ -147,8 +148,7 @@ namespace Gambetto.Scripts.GameCore.Grid
             var materials = new List<(Material, Color)>();
             foreach (var ripCell in neighborhood)
             {
-                var renderer = ripCell.GetComponentInChildren<MeshRenderer>();
-                var mat = renderer.material; // Consider using 'sharedMaterial' if materials are shared and changes are non-persistent
+                var mat = PulseMaterial(ripCell);
                 var emissionColor = mat.GetColor("_EmissionColor");
                 materials.Add((mat, emissionColor));
             }
@@ -173,8 +173,33 @@ namespace Gambetto.Scripts.GameCore.Grid
 
                 // Increment the elapsed time and wait
                 elapsedTime += 0.01f; // Increment based on your wait time below
-                yield return new WaitForSeconds(0.01f);
+                yield return ShortWait;
             }
+        }
+
+        // Pulsing cubes glow individually, so each gets its own copy of the material (Unity creates
+        // it on the first access to renderer.material). We keep track of these copies to destroy
+        // them with the level instead of leaving them to pile up.
+        private readonly Dictionary<GameObject, Material> _pulseMaterials = new();
+
+        private Material PulseMaterial(GameObject cube)
+        {
+            if (!_pulseMaterials.TryGetValue(cube, out var mat))
+            {
+                mat = cube.GetComponentInChildren<MeshRenderer>().material;
+                _pulseMaterials[cube] = mat;
+            }
+            return mat;
+        }
+
+        private void OnDestroy()
+        {
+            foreach (var mat in _pulseMaterials.Values)
+            {
+                if (mat != null)
+                    Destroy(mat);
+            }
+            _pulseMaterials.Clear();
         }
 
         private List<GameObject> RetrieveNeighborhood(List<Cell> neighborhood)
@@ -223,12 +248,11 @@ namespace Gambetto.Scripts.GameCore.Grid
             Vector3 originalPosition = cube.transform.position;
             Vector3 targetPosition = originalPosition + direction * cubeMoveDistance;
 
-            //Weak try to fix BUG purposes
+            // safety net: a cube raised while already at floor level would end up floating
+            // above the board, so keep it at floor level instead
             if (targetPosition.y > 1f)
             {
-                Debug.Log("target position is too high");
-                Debug.Log("BUG AVOIDED, recheck the code");
-                targetPosition.y = -0.05f;
+                targetPosition.y = FloorY;
             }
 
             while (totalMovement < cubeMoveDistance && !skipAnimation)
@@ -244,7 +268,7 @@ namespace Gambetto.Scripts.GameCore.Grid
                     break;
                 }
 
-                yield return new WaitForSeconds(0.01f);
+                yield return ShortWait;
             }
             cube.transform.position = targetPosition; //force position
         }
@@ -285,7 +309,7 @@ namespace Gambetto.Scripts.GameCore.Grid
 
                 // Update elapsed time and wait a bit before the next update
                 animTime += Time.deltaTime;
-                yield return new WaitForSeconds(0.01f);
+                yield return ShortWait;
             }
         }
 

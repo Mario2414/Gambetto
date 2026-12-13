@@ -53,6 +53,7 @@ namespace Gambetto.Scripts.GameCore.Piece
         private protected Collider[] _colliders;
 
         private Coroutine _moveCoroutine;
+        private static GridManager _gridManager;
         private List<Vector3> _oldPositions;
 
         private Animator animator;
@@ -107,7 +108,10 @@ namespace Gambetto.Scripts.GameCore.Piece
                 // add a force to the player in the opposite direction of the enemy to simulate a hit
                 Rb.AddForce(-direction.normalized * 10f + Vector3.up, ForceMode.Impulse);
                 AudioManager.Instance.PlaySfx(AudioManager.Instance.deathByCollision);
-                var gridManager = FindObjectOfType<GridManager>();
+                // looked up once per level, not on every collision
+                if (_gridManager == null)
+                    _gridManager = FindAnyObjectByType<GridManager>();
+                var gridManager = _gridManager;
                 gridManager.playerController.choosing = false;
                 gridManager.IsDead = true;
                 gridManager.StartCoroutine(gridManager.ShowDelayed(gridManager.deathScreen, 1.42f));

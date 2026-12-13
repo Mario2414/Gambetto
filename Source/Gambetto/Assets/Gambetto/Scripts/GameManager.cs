@@ -38,6 +38,18 @@ namespace Gambetto.Scripts
             }
         }
 
+        private const string LevelsFolder = "/Scenes/Levels/";
+
+        [Tooltip("Scene names of the levels that are unlocked from the start")]
+        [SerializeField]
+        private List<string> startingLevels = new()
+        {
+            "tutortial",
+            "pawnEnemyIntro",
+            "BishopEscape",
+            "KeyReveal"
+        };
+
         [SerializeField]
         private bool allLevelsUnlocked;
         public bool AllLevelsUnlocked
@@ -93,7 +105,6 @@ namespace Gambetto.Scripts
 
         public int GetLevelCount(bool onlyCompleted = false)
         {
-            Debug.Log(LevelCount);
             return onlyCompleted ? _levelsCompleted.Count : LevelCount;
         }
 
@@ -133,9 +144,10 @@ namespace Gambetto.Scripts
             _nextLevelsSaveDataPath = Application.persistentDataPath + "/level_data.json";
             _levelsCompletedSaveDataPath = Application.persistentDataPath + "/completed_data.json";
 
-            // get the names of all levels in the build settings
+            // get the names of all levels in the build settings: every scene under the Levels
+            // folder, wherever it sits in the build order (menus and credits are not levels)
             for (
-                var i = 2;
+                var i = 0;
                 i < UnityEngine.SceneManagement.SceneManager.sceneCountInBuildSettings;
                 i++
             )
@@ -144,6 +156,8 @@ namespace Gambetto.Scripts
                     .SceneManagement
                     .SceneUtility
                     .GetScenePathByBuildIndex(i);
+                if (!scenePath.Contains(LevelsFolder))
+                    continue;
                 var lastSlash = scenePath.LastIndexOf("/", StringComparison.Ordinal);
                 var sceneName = scenePath.Substring(
                     lastSlash + 1,
@@ -152,10 +166,15 @@ namespace Gambetto.Scripts
                 _levelStatus.Add(sceneName, false);
             }
             // set the first levels as unlocked
-            _levelStatus["tutortial"] = true;
-            _levelStatus["pawnEnemyIntro"] = true;
-            _levelStatus["BishopEscape"] = true;
-            _levelStatus["KeyReveal"] = true;
+            foreach (var level in startingLevels)
+            {
+                if (_levelStatus.ContainsKey(level))
+                    _levelStatus[level] = true;
+                else
+                    Debug.LogWarning(
+                        $"GameManager: starting level '{level}' is not a level scene in the build settings"
+                    );
+            }
 
             // load saved data
             LoadData();

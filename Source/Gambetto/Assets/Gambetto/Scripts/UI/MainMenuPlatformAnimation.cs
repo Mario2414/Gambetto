@@ -30,7 +30,9 @@ namespace Gambetto.Scripts.UI
             //var finalButtonsPosition = buttonsTransform.anchoredPosition - new Vector2(0, 100f);
             //var finalTitlePosition = titleTransform.anchoredPosition + new Vector2(0, 100f);
 
-            while (transform.position.y > _finalPosition.y)
+            // Lerp only approaches the target and never quite reaches it, so stop once it's close enough
+            const float arrivalThreshold = 0.01f;
+            while (transform.position.y > _finalPosition.y + arrivalThreshold)
             {
                 //lerp pawn and platform to final position
                 transform.position = Vector3.Lerp(
@@ -55,6 +57,7 @@ namespace Gambetto.Scripts.UI
                 */
                 yield return null;
             }
+            transform.position = _finalPosition;
             enabled = false;
         }
     }
