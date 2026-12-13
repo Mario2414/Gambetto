@@ -115,6 +115,16 @@ namespace Gambetto.Scripts
 
         private void Awake()
         {
+            // a GameManager already survives from an earlier visit to the main menu:
+            // this copy is redundant, so don't redo the loading work below
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+
             allLevelsUnlocked = PlayerPrefs.GetInt("AllLevelsUnlocked", 0) == 1;
             disableQuotes = PlayerPrefs.GetInt("DisableQuotes", 0) == 1;
             HighLightedSquaresActive = PlayerPrefs.GetInt("HighLightedSquaresActive", 0) == 1;
@@ -149,16 +159,6 @@ namespace Gambetto.Scripts
 
             // load saved data
             LoadData();
-
-            if (Instance == null)
-            {
-                Instance = this;
-                DontDestroyOnLoad(gameObject);
-            }
-            else
-            {
-                Destroy(gameObject);
-            }
         }
 
         private void Start()

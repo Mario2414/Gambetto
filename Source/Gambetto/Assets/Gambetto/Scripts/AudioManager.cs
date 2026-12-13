@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using Unity.VisualScripting;
 using UnityEngine;
 
 namespace Gambetto.Scripts
@@ -52,6 +51,7 @@ namespace Gambetto.Scripts
             else
             {
                 Destroy(gameObject);
+                return;
             }
 
             // play background music in menu and to load player volumes previously set
@@ -99,7 +99,7 @@ namespace Gambetto.Scripts
             var elapsedTime = 0f;
             while (elapsedTime < duration)
             {
-                elapsedTime += Time.deltaTime;
+                elapsedTime += Time.unscaledDeltaTime; // unscaled: fades must also run while the game is paused (timeScale = 0)
                 musicSource.volume = Mathf.Lerp(0, music, elapsedTime / duration);
                 musicSourceVoicing.volume = Mathf.Lerp(0, music, elapsedTime / duration);
                 yield return null;
@@ -138,7 +138,7 @@ namespace Gambetto.Scripts
             var elapsedTime = 0f;
             while (elapsedTime < duration)
             {
-                elapsedTime += Time.deltaTime;
+                elapsedTime += Time.unscaledDeltaTime; // unscaled: fades must also run while the game is paused (timeScale = 0)
                 musicSourceVoicing.volume = Mathf.Lerp(
                     musicSourceVoicing.volume,
                     toZero ? 0 : music,

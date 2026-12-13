@@ -16,18 +16,21 @@ namespace Gambetto.Scripts
         [SerializeField]
         private GameObject gridManager;
 
-        //awake method makes sure that LevelManager is not destroyed
+        // One LevelManager per level: it lives inside the level's CoreComponents and goes away with it.
         private void Awake()
         {
-            if (Instance == null)
-            {
-                Instance = this;
-                DontDestroyOnLoad(gameObject);
-            }
-            else
+            if (Instance != null && Instance != this)
             {
                 Destroy(gameObject);
+                return;
             }
+            Instance = this;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+                Instance = null;
         }
         
 

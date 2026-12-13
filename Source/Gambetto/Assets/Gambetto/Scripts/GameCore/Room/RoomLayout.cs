@@ -54,18 +54,35 @@ namespace Gambetto.Scripts.GameCore.Room
 
         private Square[,] ParseCSV()
         {
-            // Split the CSV into lines
-            string[] lines = roomCsvTextAsset
-                .text
-                .Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
-            int rows = lines.Length;
-            int cols = rows > 0 ? lines[0].Split(',').Length : 0;
+            if (roomCsvTextAsset == null)
+                throw new InvalidOperationException($"Room layout '{name}' has no CSV assigned");
+
+            // Split the CSV into lines, ignoring blank ones (e.g. a trailing newline at the end of the file)
+            var lines = new List<string>();
+            foreach (
+                var line in roomCsvTextAsset
+                    .text
+                    .Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None)
+            )
+            {
+                if (line.Trim().Length > 0)
+                    lines.Add(line);
+            }
+
+            int rows = lines.Count;
+            if (rows == 0)
+                throw new ArgumentException($"Room CSV '{roomCsvTextAsset.name}' is empty");
+            int cols = lines[0].Split(',').Length;
 
             Square[,] matrix = new Square[rows, cols];
 
             for (int i = rows - 1; i >= 0; i--)
             {
                 string[] cells = lines[rows - 1 - i].Split(',');
+                if (cells.Length != cols)
+                    throw new ArgumentException(
+                        $"Room CSV '{roomCsvTextAsset.name}': row {rows - i} has {cells.Length} cells, expected {cols} (every row must have the same number of cells)"
+                    );
 
                 for (int j = cells.Length - 1; j >= 0; j--)
                 {
@@ -85,7 +102,7 @@ namespace Gambetto.Scripts.GameCore.Room
 
             foreach (var mapping in CellValueMappings)
             {
-                if (!cellValue.StartsWith(mapping.Key))
+                if (!cellValue.StartsWith(mapping.Key, StringComparison.Ordinal))
                     continue;
 
                 // If there's more content after the symbol, try to parse it as a number
@@ -133,31 +150,33 @@ namespace Gambetto.Scripts.GameCore.Room
             PP // pp
         }
 
-        private static readonly Dictionary<string, MatrixValue> CellValueMappings =
+        // Matched by prefix, in this order: longer symbols that share a prefix with a shorter one
+        // (PK before P, KN before K, ...) must come first. A list keeps that order guaranteed.
+        private static readonly List<KeyValuePair<string, MatrixValue>> CellValueMappings =
             new()
             {
-                { "BOMB", MatrixValue.Bomb },
-                { "PK", MatrixValue.PK },
-                { "PB", MatrixValue.PB },
-                { "PR", MatrixValue.PR },
-                { "PP", MatrixValue.PP },
-                { "X", MatrixValue.Empty },
-                { "S", MatrixValue.Spawn },
-                { "E", MatrixValue.Exit },
-                { "♟", MatrixValue.Pawn },
-                { "P", MatrixValue.Pawn },
-                { "♖", MatrixValue.Rook },
-                { "R", MatrixValue.Rook },
-                { "♘", MatrixValue.Knight },
-                { "KN", MatrixValue.Knight },
-                { "♗", MatrixValue.Bishop },
-                { "B", MatrixValue.Bishop },
-                { "♛", MatrixValue.Queen },
-                { "Q", MatrixValue.Queen },
-                { "♚", MatrixValue.King },
-                { "K", MatrixValue.King },
-                { "DOOR", MatrixValue.Door },
-                { "UNLOCK", MatrixValue.Key }
+                new("BOMB", MatrixValue.Bomb),
+                new("PK", MatrixValue.PK),
+                new("PB", MatrixValue.PB),
+                new("PR", MatrixValue.PR),
+                new("PP", MatrixValue.PP),
+                new("X", MatrixValue.Empty),
+                new("S", MatrixValue.Spawn),
+                new("E", MatrixValue.Exit),
+                new("♟", MatrixValue.Pawn),
+                new("P", MatrixValue.Pawn),
+                new("♖", MatrixValue.Rook),
+                new("R", MatrixValue.Rook),
+                new("♘", MatrixValue.Knight),
+                new("KN", MatrixValue.Knight),
+                new("♗", MatrixValue.Bishop),
+                new("B", MatrixValue.Bishop),
+                new("♛", MatrixValue.Queen),
+                new("Q", MatrixValue.Queen),
+                new("♚", MatrixValue.King),
+                new("K", MatrixValue.King),
+                new("DOOR", MatrixValue.Door),
+                new("UNLOCK", MatrixValue.Key)
             };
     }
 }
