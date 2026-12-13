@@ -62,7 +62,7 @@ namespace Gambetto.Scripts.UI
             var rnd = new Random();
             //find the correct element in dictionary
             gameObject.GetComponent<TextMeshProUGUI>().text = levelQuotes[
-                rnd.Next(0, levelQuotes.Count - 1)
+                rnd.Next(0, levelQuotes.Count) // upper bound is exclusive
             ];
         }
     }
