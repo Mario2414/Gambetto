@@ -11,7 +11,7 @@ namespace Gambetto.Scripts.UI
 
         private void Awake()
         {
-            gridManager = FindObjectOfType<GridManager>();
+            gridManager = FindAnyObjectByType<GridManager>();
         }
 
         /// <summary>

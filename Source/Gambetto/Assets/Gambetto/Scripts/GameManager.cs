@@ -93,7 +93,6 @@ namespace Gambetto.Scripts
 
         public int GetLevelCount(bool onlyCompleted = false)
         {
-            Debug.Log(LevelCount);
             return onlyCompleted ? _levelsCompleted.Count : LevelCount;
         }
 

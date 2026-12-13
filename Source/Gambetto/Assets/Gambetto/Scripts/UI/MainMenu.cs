@@ -16,7 +16,6 @@ namespace Gambetto.Scripts.UI
 
         public void QuitGame()
         {
-            Debug.Log("Quit");
             Application.Quit();
         }
     }

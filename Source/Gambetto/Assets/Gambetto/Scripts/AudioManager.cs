@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using UnityEngine;
 
@@ -55,16 +54,8 @@ namespace Gambetto.Scripts
             }
 
             // play background music in menu and to load player volumes previously set
-            try
-            {
-                music = PlayerPrefs.GetFloat("MusicVolume", 0.25f);
-                sfx = PlayerPrefs.GetFloat("SFXVolume", 0.25f);
-            }
-            catch (Exception e)
-            {
-                Debug.Log(e);
-                throw;
-            }
+            music = PlayerPrefs.GetFloat("MusicVolume", 0.25f);
+            sfx = PlayerPrefs.GetFloat("SFXVolume", 0.25f);
             //set values
             EditMusicVolume(music);
             EditSfxVolume(sfx);
