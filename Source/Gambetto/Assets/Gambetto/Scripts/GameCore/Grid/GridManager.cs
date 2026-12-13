@@ -378,7 +378,8 @@ namespace Gambetto.Scripts.GameCore.Grid
                 enemy
                     .Key
                     .ResetAndMovePiece(new List<Vector3> { enemy.Value.GetGlobalCoordinates() });
-                enemy.Key.SetIsKinematic(false);
+                // back to the spawn state: enemies are kinematic until something kills them
+                enemy.Key.ResetPhysics();
             }
 
             Destroy(_playerPiece.gameObject);
@@ -1051,6 +1052,11 @@ namespace Gambetto.Scripts.GameCore.Grid
         /// </summary>
         private void CheckPowerUp()
         {
+            // bomb tiles are tracked in _powerUps too (for hiding/showing them), but they're not
+            // pickups: stepping on one only arms it (see CheckBombTrigger)
+            if (_bombs.ContainsKey(_playerCell))
+                return;
+
             //check if the player has activated a power up
             if (_powerUps.ContainsValue(_playerCell))
             {

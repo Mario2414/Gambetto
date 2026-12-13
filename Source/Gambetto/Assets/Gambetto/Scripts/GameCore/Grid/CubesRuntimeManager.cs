@@ -36,11 +36,17 @@ namespace Gambetto.Scripts.GameCore.Grid
             _fired = true;
             StartCoroutine(EndOfLevelEffectCoroutine());
             _camOriginalSize = _cam.orthographicSize;
+            _camPosition = _cam.transform.position;
             StartCoroutine(CinematicZoomCoroutine(target, 1f));
         }
 
+        // resting height of a floor cube, and how far a cube drops when it's lowered (door/crater)
+        private const float FloorY = -0.05f;
+        private const float CubeMoveDistance = 7f;
+
         private float _camOriginalSize;
         private Vector3 _camPosition;
+        private bool _doorsRaised;
 
         private IEnumerator CinematicZoomCoroutine(GameObject target, float duration)
         {
@@ -101,6 +107,7 @@ namespace Gambetto.Scripts.GameCore.Grid
         //method used to open and closed all doors
         public void ToggleAllDoors(bool moveUp, bool skipAnimation = false)
         {
+            _doorsRaised = moveUp;
             foreach (var door in doors)
             {
                 StartCoroutine(ToggleCubeHeight(door, moveUp, skipAnimation));
@@ -207,7 +214,7 @@ namespace Gambetto.Scripts.GameCore.Grid
             bool skipAnimation = false
         )
         {
-            const float cubeMoveDistance = 7f; // Total distance to move the door
+            const float cubeMoveDistance = CubeMoveDistance; // Total distance to move the door
             var cubeMoveSpeed = 10f + 4f * Random.value; // Speed at which the door moves
             var direction = moveUp ? Vector3.up : Vector3.down; // Direction of the door's movement
             var totalMovement = 0f; // Total movement accumulated
@@ -293,19 +300,26 @@ namespace Gambetto.Scripts.GameCore.Grid
             }
         }
 
+        // Puts every cube back where the level state says it should be after the end-of-level fall:
+        // closed doors and detonated craters stay lowered, everything else returns to the floor.
+        // GridManager's ResetDoor/ResetDetonatedCells then move them from these heights as usual.
         private void ResetCubes()
         {
             StopAllCoroutines(); //stopping the running coroutine in case
             foreach (var cube in _cubes)
             {
+                var lowered =
+                    (doors.Contains(cube) && !_doorsRaised) || _detonatedCubes.Contains(cube);
                 var p = cube.transform.position;
-                cube.transform.position = new Vector3(p.x, -0.05f, p.z);
+                var y = lowered ? FloorY - CubeMoveDistance : FloorY;
+                cube.transform.position = new Vector3(p.x, y, p.z);
             }
         }
 
         private void ResetCamera()
         {
             _cam.orthographicSize = _camOriginalSize;
+            _cam.transform.position = _camPosition;
         }
 
         //compute distance
