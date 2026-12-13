@@ -226,6 +226,21 @@ namespace Gambetto.Scripts.GameCore.Piece
         }
 
         /// <summary>
+        /// Clears any leftover motion from a previous attempt (e.g. falling after a bomb or at the
+        /// end of the level) and makes the piece kinematic again, as it is when first spawned.
+        /// </summary>
+        public void ResetPhysics()
+        {
+            if (!Rb.isKinematic)
+            {
+                Rb.velocity = Vector3.zero;
+                Rb.angularVelocity = Vector3.zero;
+            }
+            Rb.isKinematic = true;
+            TR.rotation = Quaternion.identity;
+        }
+
+        /// <summary>
         /// If set to true and <see cref="Behaviour"/> <b>isn't</b> aggressive, triggers the animation for the speech bubble.
         /// </summary>
         /// <param name="value"></param>
