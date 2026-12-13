@@ -237,7 +237,7 @@ namespace Gambetto.Scripts.GameCore.Piece
         {
             if (!Rb.isKinematic)
             {
-                Rb.velocity = Vector3.zero;
+                Rb.linearVelocity = Vector3.zero;
                 Rb.angularVelocity = Vector3.zero;
             }
             Rb.isKinematic = true;

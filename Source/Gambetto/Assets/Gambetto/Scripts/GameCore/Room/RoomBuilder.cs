@@ -11,7 +11,7 @@ namespace Gambetto.Scripts.GameCore.Room
         private RoomLayout layout;
 
         [SerializeField]
-        private new Material light;
+        private Material light;
 
         [SerializeField]
         private Material dark;
