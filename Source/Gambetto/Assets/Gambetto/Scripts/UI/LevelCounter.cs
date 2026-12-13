@@ -15,11 +15,5 @@ namespace Gambetto.Scripts.UI
             gameObject.GetComponent<TextMeshProUGUI>().text = "completed " + completedCount
                                                                                  + "/" + levelCount;
         }
-
-        // Update is called once per frame
-        void Update()
-        {
-        
-        }
     }
 }
