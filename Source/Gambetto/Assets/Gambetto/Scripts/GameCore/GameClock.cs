@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using System.Threading;
 using Gambetto.Scripts.Utils;
 using UnityEngine;
 
@@ -18,7 +17,6 @@ namespace Gambetto.Scripts.GameCore
         public const float DefaultClockPeriod = 2.5f;
         private bool _isRunning;
         private float _clockPeriod = DefaultClockPeriod; // clock period in seconds
-        private Thread _clockThread;
         private int _currentTick;
 
         public int CurrentTick() => _currentTick;
@@ -30,17 +28,21 @@ namespace Gambetto.Scripts.GameCore
 
         public event ClockTickEventHandler ClockTick;
 
+        // One clock per level: it lives inside the level's CoreComponents and goes away with it.
         private void Awake()
         {
-            if (Instance == null)
-            {
-                Instance = this;
-                DontDestroyOnLoad(gameObject);
-            }
-            else
+            if (Instance != null && Instance != this)
             {
                 Destroy(gameObject);
+                return;
             }
+            Instance = this;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+                Instance = null;
         }
 
         public float ClockPeriod => _clockPeriod;
@@ -57,15 +59,7 @@ namespace Gambetto.Scripts.GameCore
                 return;
             }
 
-            try
-            {
-                //StopCoroutine(_clockCoroutine);
-                StopAllCoroutines();
-            }
-            catch (Exception e)
-            {
-                Debug.Log(("No couroutine to stop"));
-            }
+            StopAllCoroutines();
             _currentTick = 0;
             _clockPeriod = clockPeriod;
             _isRunning = true;

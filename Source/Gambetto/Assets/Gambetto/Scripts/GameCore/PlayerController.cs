@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using Gambetto.Scripts.GameCore.Grid;
 using Gambetto.Scripts.GameCore.Piece;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Serialization;
 

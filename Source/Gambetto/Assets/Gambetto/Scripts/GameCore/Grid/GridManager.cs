@@ -120,6 +120,12 @@ namespace Gambetto.Scripts.GameCore.Grid
             StartCoroutine(StartClockDelayedCoroutine());
         }
 
+        private void OnDestroy()
+        {
+            if (GameClock.Instance != null)
+                GameClock.Instance.ClockTick -= OnClockTick;
+        }
+
         private void Awake()
         {
             _roomPrefab = Resources.Load<GameObject>("Prefabs/Room");
