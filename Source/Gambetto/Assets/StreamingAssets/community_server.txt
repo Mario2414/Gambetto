@@ -1,0 +1,4 @@
+# Address of the community level server (see Server/README.md in the repository).
+# In a Windows build this file is in Gambetto_Data/StreamingAssets: change the line below
+# to point the game at another server, no rebuild needed.
+http://localhost:8787

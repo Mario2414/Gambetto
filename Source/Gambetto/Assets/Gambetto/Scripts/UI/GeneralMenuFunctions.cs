@@ -1,3 +1,4 @@
+using Gambetto.Scripts.Community;
 using Gambetto.Scripts.GameCore.Grid;
 using Gambetto.Scripts.Utils;
 using UnityEngine;
@@ -32,6 +33,14 @@ namespace Gambetto.Scripts.UI
         {
             if (menuToClose != null)
                 menuToClose.SetActive(false);
+            if (CustomLevelSession.IsActive)
+            {
+                // a custom level goes back to where it came from: the level maker or the community list
+                TimeManager.ResumeTime();
+                AudioManager.Instance.FadeUpVoicing();
+                CustomLevelSession.Leave();
+                return;
+            }
             GameManager.Instance.sceneTransition.CrossFade("Level selection");
             TimeManager.ResumeTime();
             AudioManager.Instance.FadeUpVoicing();
@@ -46,6 +55,11 @@ namespace Gambetto.Scripts.UI
 
         public void LoadNextLevel()
         {
+            if (CustomLevelSession.IsActive)
+            {
+                BackToLevels();
+                return;
+            }
             var nextLevel = GameManager.Instance.GetNextLevel(SceneManager.GetActiveScene().name);
             if (nextLevel == SceneManager.GetActiveScene().name)
             {
