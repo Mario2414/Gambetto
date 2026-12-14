@@ -79,3 +79,10 @@ crashlytics-build.properties
 /Source/Gambetto/Assets/POLIMIGameCollective
 /Source/Gambetto/Assets/POLIMIGameCollective.meta
 /Gambetto/Gambetto/Assets/POLIMIGameCollective
+
+# Community level server: local database and Python cache
+/Server/*.db
+/Server/__pycache__/
+
+# Design mockups made while planning features
+/Mockups/
