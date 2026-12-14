@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Gambetto.Scripts.Community;
 using Gambetto.Scripts.GameCore.Piece;
 using Gambetto.Scripts.GameCore.Room;
 using Gambetto.Scripts.UI;
@@ -1022,7 +1023,12 @@ namespace Gambetto.Scripts.GameCore.Grid
                 // we need to wait a bit before showing the end level menu and stopping time
                 AudioManager.Instance.PlaySfx(AudioManager.Instance.levelFinished);
 
-                if (GameManager.Instance != null)
+                if (CustomLevelSession.IsActive)
+                {
+                    // custom levels aren't part of the campaign: don't unlock anything
+                    CustomLevelSession.NotifyCompleted();
+                }
+                else if (GameManager.Instance != null)
                 {
                     GameManager.Instance.SetLevelCompleted(SceneManager.GetActiveScene().name);
                 }

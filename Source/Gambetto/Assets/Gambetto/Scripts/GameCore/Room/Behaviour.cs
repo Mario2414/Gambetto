@@ -27,6 +27,17 @@ namespace Gambetto.Scripts.GameCore.Room
         [SerializeField]
         private int eventCountDown = 3;
 
+        /// <summary>A behaviour made at runtime, for levels that don't come with behaviour assets.</summary>
+        public static Behaviour Create(int id, bool aggressive, int activationDistanceCells, int eventCountDown = 3)
+        {
+            var behaviour = CreateInstance<Behaviour>();
+            behaviour.id = id;
+            behaviour.aggressive = aggressive;
+            behaviour.activationDistanceCells = activationDistanceCells;
+            behaviour.eventCountDown = eventCountDown;
+            return behaviour;
+        }
+
         public List<Vector2Int> Movements => movements;
 
         public int Offset => offset;

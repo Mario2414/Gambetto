@@ -74,4 +74,14 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Gambetto/Scenes/QuotesScene.unity
     guid: 034cf45bc5204b64d8f6431767c44cf9
+  - enabled: 1
+    path: Assets/Gambetto/Scenes/LevelEditor.unity
+    guid: 2864a04592890914a82575c4b59fe628
+  - enabled: 1
+    path: Assets/Gambetto/Scenes/CustomLevel.unity
+    guid: 136b4d7ecd035454eb6fb9859c859f04
+  - enabled: 1
+    path: Assets/Gambetto/Scenes/CommunityLevels.unity
+    guid: fcf4372a6843df14eab20c0b37f8ed55
   m_configObjects: {}
+  m_UseUCBPForAssetBundles: 0

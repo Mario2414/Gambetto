@@ -26,6 +26,19 @@ namespace Gambetto.Scripts.GameCore.Room
 
         public List<Behaviour> Behaviours => behaviours;
 
+        /// <summary>
+        /// Makes a room from CSV text instead of a CSV asset: used for levels made in the level
+        /// maker and downloaded from the community server.
+        /// </summary>
+        public static RoomLayout FromCsv(string roomName, string csv, List<Behaviour> roomBehaviours)
+        {
+            var layout = CreateInstance<RoomLayout>();
+            layout.name = roomName;
+            layout.roomCsvTextAsset = new TextAsset(csv) { name = roomName };
+            layout.behaviours = roomBehaviours ?? new List<Behaviour>();
+            return layout;
+        }
+
         public Vector2Int GetExit()
         {
             return exitSide;
