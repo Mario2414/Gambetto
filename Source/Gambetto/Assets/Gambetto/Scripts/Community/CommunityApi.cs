@@ -108,10 +108,10 @@ namespace Gambetto.Scripts.Community
         {
             try
             {
-                var path = Path.Combine(Application.streamingAssetsPath, "community_server.txt");
-                if (File.Exists(path))
+                var text = ReadStreamingAsset("community_server.txt");
+                if (text != null)
                 {
-                    foreach (var line in File.ReadAllLines(path))
+                    foreach (var line in text.Split('\n'))
                     {
                         var url = line.Trim();
                         if (url.Length > 0 && !url.StartsWith("#"))
@@ -124,6 +124,27 @@ namespace Gambetto.Scripts.Community
                 Debug.LogWarning("CommunityApi: couldn't read the server address: " + e.Message);
             }
             return DefaultServer;
+        }
+
+        /// <summary>
+        /// Reads a text file from StreamingAssets, or returns null if there isn't one. On Android
+        /// the folder is packed inside the APK, so it can only be read through a web request; that
+        /// request is local and finishes almost at once, so waiting for it here is fine.
+        /// </summary>
+        private static string ReadStreamingAsset(string fileName)
+        {
+            var path = Path.Combine(Application.streamingAssetsPath, fileName);
+            if (!path.Contains("://"))
+                return File.Exists(path) ? File.ReadAllText(path) : null;
+
+            using (var request = UnityWebRequest.Get(path))
+            {
+                var operation = request.SendWebRequest();
+                var deadline = DateTime.UtcNow.AddSeconds(2);
+                while (!operation.isDone && DateTime.UtcNow < deadline)
+                    System.Threading.Thread.Sleep(5);
+                return request.result == UnityWebRequest.Result.Success ? request.downloadHandler.text : null;
+            }
         }
 
         public void ListLevels(LevelSort sort, string query, Action<List<LevelSummary>> onDone, Action<string> onError)
